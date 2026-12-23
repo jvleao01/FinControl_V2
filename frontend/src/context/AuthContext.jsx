@@ -1,11 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, setUnauthorizedHandler } from "../lib/api.js";
-import { useTheme } from "./ThemeContext.jsx";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const { setTheme } = useTheme();
   // undefined: ainda verificando; null: sem sessao.
   const [user, setUser] = useState(undefined);
   const [error, setError] = useState(null);
@@ -14,9 +12,8 @@ export function AuthProvider({ children }) {
 
   const accept = useCallback((next) => {
     setUser(next);
-    setTheme(next.theme);
     setAvatarVersion(Date.now());
-  }, [setTheme]);
+  }, []);
 
   const refresh = useCallback(async () => {
     setError(null);

@@ -1,38 +1,20 @@
-:root,
-[data-theme="dark"] {
+/* Um tema so: quase preto, com azul discreto nas bordas, nos botoes e no que esta ativo. */
+:root {
   color-scheme: dark;
-  --bg: #10151f;
-  --surface: #171e2b;
-  --raised: #212b3c;
-  --line: #2d394d;
-  --control-line: #66758e;
-  --text: #e8edf5;
-  --muted: #a3b0c4;
-  --accent: #6aa9ff;
-  --accent-strong: #2f6fd0;
-  --accent-soft: #1b2d4a;
-  --on-accent: #ffffff;
+  --bg: #05070b;
+  --surface: #0a0e15;
+  --raised: #111824;
+  --line: #1a2b47;
+  --control-line: #4a6690;
+  --text: #e3e9f3;
+  --muted: #8f9db3;
+  --accent: #6ea8ff;
+  --accent-strong: #163a72;
+  --accent-line: #2f62ad;
+  --accent-soft: #0f2038;
+  --on-accent: #e6efff;
   --expense: #ff8a82;
   --income: #4ccb9f;
   --expense-mark: #dc4040;
   --income-mark: #2bb58a;
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #edf1f7;
-  --surface: #ffffff;
-  --raised: #f3f6fb;
-  --line: #d5dde9;
-  --control-line: #76849b;
-  --text: #16202e;
-  --muted: #536177;
-  --accent: #1f5fbf;
-  --accent-strong: #1f5fbf;
-  --accent-soft: #e0ebfb;
-  --on-accent: #ffffff;
-  --expense: #b32222;
-  --income: #0b7554;
-  --expense-mark: #bf2626;
-  --income-mark: #12a074;
 }

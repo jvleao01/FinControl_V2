@@ -3,7 +3,6 @@ import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import { ToastProvider } from "../components/ui/Toast.jsx";
 import { AuthProvider } from "../context/AuthContext.jsx";
-import { ThemeProvider } from "../context/ThemeContext.jsx";
 
 export const USER = {
   id: 1, username: "ana", display_name: "Ana", theme: "dark", opening_balance_cents: 0, has_avatar: false,
@@ -29,7 +28,7 @@ export function stubApi(routes) {
 export function renderApp(ui, { path = "/" } = {}) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <ThemeProvider><ToastProvider><AuthProvider>{ui}</AuthProvider></ToastProvider></ThemeProvider>
+      <ToastProvider><AuthProvider>{ui}</AuthProvider></ToastProvider>
     </MemoryRouter>,
   );
 }

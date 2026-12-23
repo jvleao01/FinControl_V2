@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,12 +7,7 @@
     <meta name="description" content="Controle seus gastos, cartões e faturas." />
     <!-- Icone da pagina: coloque o arquivo em frontend/public/ e descomente a linha abaixo -->
     <!-- <link rel="icon" type="image/png" href="/favicon.png" /> -->
-    <script>
-      // Antes de tudo, para o tema claro nao piscar escuro ao abrir.
-      try {
-        document.documentElement.dataset.theme = localStorage.getItem("fincontrol-theme") === "light" ? "light" : "dark";
-      } catch {}
-    </script>
+    <meta name="theme-color" content="#05070b" />
   </head>
   <body>
     <div id="root"></div>

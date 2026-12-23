@@ -30,9 +30,3 @@ test("sessao expirada volta para a entrada", async () => {
   expect(await screen.findByRole("button", { name: "Entrar" })).toBeInTheDocument();
 });
 
-test("tema do usuario e aplicado", async () => {
-  stubApi({ "GET /api/auth/me": { ...USER, theme: "light" }, "GET /api/partner": { partner: null } });
-  renderApp(<App />, { path: "/parceiro" });
-  await screen.findByRole("heading", { name: "Parceiro" });
-  expect(document.documentElement.dataset.theme).toBe("light");
-});

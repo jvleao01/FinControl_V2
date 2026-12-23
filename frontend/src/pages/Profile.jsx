@@ -3,14 +3,12 @@ import Avatar from "../components/Avatar.jsx";
 import CategoryRules from "../components/CategoryRules.jsx";
 import { Button, Field, Panel, useToast } from "../components/ui/index.js";
 import { useAuth } from "../context/AuthContext.jsx";
-import { useTheme } from "../context/ThemeContext.jsx";
 import { api } from "../lib/api.js";
 import { parseBRL, toInput } from "../lib/money.js";
 import { useSubmit } from "../lib/useSubmit.js";
 
 export default function Profile() {
   const { user, refresh, logout, avatarVersion } = useAuth();
-  const { theme, setTheme } = useTheme();
   const toast = useToast();
   const [name, setName] = useState(user.display_name);
   const [balance, setBalance] = useState(toInput(user.opening_balance_cents));
@@ -49,17 +47,6 @@ export default function Profile() {
     }
   }
 
-  async function changeTheme(next) {
-    const previous = theme;
-    setTheme(next);
-    try {
-      await api.patch("/profile", { theme: next });
-    } catch (error) {
-      setTheme(previous);
-      toast(error.message);
-    }
-  }
-
   async function leave() {
     try {
       await logout();
@@ -92,16 +79,6 @@ export default function Profile() {
               {save.error && <p role="alert" className="form-error">{save.error}</p>}
               <div className="form-actions"><Button type="submit" busy={save.busy}>Salvar perfil</Button></div>
             </form>
-          </Panel>
-          <Panel title="Aparência">
-            <fieldset>
-              <legend>Tema</legend>
-              <div className="segmented">
-                {[["dark", "Escuro"], ["light", "Claro"]].map(([value, label]) => (
-                  <label key={value}><input type="radio" name="theme" checked={theme === value} onChange={() => changeTheme(value)} />{label}</label>
-                ))}
-              </div>
-            </fieldset>
           </Panel>
         </div>
         <Panel title="Tipos automáticos">

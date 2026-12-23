@@ -9,3 +9,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
 });
+
+// O jsdom nao tem estas duas APIs, usadas pelo menu.
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
+Element.prototype.animate ??= () => ({ cancel() {} });

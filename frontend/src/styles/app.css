@@ -10,7 +10,7 @@
 .stat-note { color: var(--muted); font-size: 0.875rem; }
 .stat-expense .stat-value, .stat-warning { color: var(--expense); }
 .stat-warning { margin-top: 0.5rem; font-weight: 500; }
-.stat-accent { background: var(--accent-soft); border-color: transparent; }
+.stat-accent { background: var(--accent-soft); border-color: var(--accent-line); }
 .stat-accent .stat-value { color: var(--accent); }
 
 .wallet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem 1.25rem; }

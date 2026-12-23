@@ -38,10 +38,7 @@ main:focus { outline: none; }
 .button:hover:not(:disabled) { filter: brightness(1.25); }
 .button:active:not(:disabled) { transform: scale(0.98); }
 .button:disabled { opacity: 0.55; cursor: default; }
-.button-primary { background: var(--accent-strong); border-color: var(--accent-line); color: var(--on-accent); }
-.button-secondary { background: transparent; border-color: var(--accent-line); color: var(--text); }
 .button-quiet { background: transparent; color: var(--accent); padding: 0 0.625rem; }
-.button-danger { background: transparent; border-color: var(--expense); color: var(--expense); }
 
 .form { display: grid; gap: 1rem; }
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; align-items: start; }

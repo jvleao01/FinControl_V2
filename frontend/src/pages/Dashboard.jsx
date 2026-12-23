@@ -33,9 +33,9 @@ export default function Dashboard() {
               <Panel title="Comece pelo que você já tem">
                 <p>Informe seu saldo inicial, registre uma entrada ou adicione um cartão. O resumo se monta a partir daí.</p>
                 <div className="card-actions">
-                  <Link className="button button-secondary" to="/perfil">Informar saldo inicial</Link>
-                  <Link className="button button-secondary" to="/entradas">Registrar entrada</Link>
-                  <Link className="button button-secondary" to="/cartoes">Adicionar cartão</Link>
+                  <Button as={Link} variant="secondary" to="/perfil">Informar saldo inicial</Button>
+                  <Button as={Link} variant="secondary" to="/entradas">Registrar entrada</Button>
+                  <Button as={Link} variant="secondary" to="/cartoes">Adicionar cartão</Button>
                 </div>
               </Panel>
             )}

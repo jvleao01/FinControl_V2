@@ -28,3 +28,16 @@ def test_migration_matches_models(tmp_path):
         diff = compare_metadata(MigrationContext.configure(connection), Base.metadata)
     engine.dispose()
     assert diff == []
+
+
+def test_render_requires_a_real_database(monkeypatch):
+    import pytest
+
+    from app.config import Settings
+
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///./x.db")
+    with pytest.raises(ValueError, match="DATABASE_URL"):
+        Settings(_env_file=None)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@h/db")
+    assert Settings(_env_file=None).database_url.startswith("postgresql")

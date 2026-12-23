@@ -44,7 +44,7 @@ export default function Cards() {
       </LoadState>
       {kind === "new" && <Modal title="Adicionar cartão" onClose={close}><CardForm onDone={done("Cartão adicionado")} /></Modal>}
       {kind === "edit" && <Modal title="Editar cartão" onClose={close}><CardForm card={row.card} onDone={done("Cartão salvo")} /></Modal>}
-      {kind === "pay" && <Modal title="Pagar fatura" onClose={close}><PaymentForm card={row.card} debtCents={row.debt_cents} onDone={done("Pagamento registrado")} /></Modal>}
+      {kind === "pay" && <Modal title="Pagar fatura" onClose={close}><PaymentForm card={row.card} debtCents={row.debt_cents} nextInvoice={row.next_invoice} onDone={done("Pagamento registrado")} /></Modal>}
       {kind === "history" && <Modal title={`Pagamentos de ${row.card.nickname}`} onClose={close}><PaymentHistory card={row.card} onChange={load.reload} /></Modal>}
       {kind === "delete" && (
         <Confirm title="Excluir cartão" action="Excluir cartão" onClose={close}

@@ -14,7 +14,7 @@ function comparison({ spent_cents: now, previous_spent_cents: before, flow }) {
   return `${Math.abs(change)}% a ${change > 0 ? "mais" : "menos"} que em ${month}`;
 }
 
-export default function DashboardView({ data, payLabel, onPay }) {
+export default function DashboardView({ data, payLabel, onPay, onHistory }) {
   const { total_cents: total, saved_cents: saved } = data;
   return (
     <div className="stack">
@@ -31,7 +31,10 @@ export default function DashboardView({ data, payLabel, onPay }) {
           <div className="wallet">
             {data.cards.map((row) => (
               <BankCard key={row.card.id} card={row.card} debtCents={row.debt_cents} nextInvoice={row.next_invoice}>
-                {row.debt_cents > 0 && <div className="card-actions"><Button variant="secondary" onClick={() => onPay(row)}>{payLabel}</Button></div>}
+                <div className="card-actions">
+                  {row.debt_cents > 0 && <Button variant="secondary" onClick={() => onPay(row)}>{payLabel}</Button>}
+                  {onHistory && <Button variant="quiet" onClick={() => onHistory(row)}>Pagamentos</Button>}
+                </div>
               </BankCard>
             ))}
           </div>

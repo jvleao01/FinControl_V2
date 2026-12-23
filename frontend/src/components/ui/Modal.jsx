@@ -16,6 +16,8 @@ export default function Modal({ title, onClose, children }) {
       className="modal"
       aria-labelledby={id}
       onCancel={(event) => {
+        // O seletor de arquivo tambem emite cancel, e ele chega ate aqui.
+        if (event.target !== ref.current) return;
         event.preventDefault();
         onClose();
       }}

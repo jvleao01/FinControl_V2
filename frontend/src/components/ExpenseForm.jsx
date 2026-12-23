@@ -8,6 +8,8 @@ import { useSubmit } from "../lib/useSubmit.js";
 import { INVALID_AMOUNT } from "./messages.js";
 import { Button, Field } from "./ui/index.js";
 
+const plain = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+
 const INSTALLMENTS = Array.from({ length: 48 }, (_, i) => i + 1);
 
 /** Procura a regra do nome digitado. status: idle, checking, none, found. */
@@ -45,7 +47,9 @@ export default function ExpenseForm({ expense, onDone }) {
   const set = (name) => (event) => setForm((f) => ({ ...f, [name]: event.target.value }));
   const name = form.description.trim();
   const rule = useRule(name);
-  const ruled = rule.status === "found";
+  // Ao editar sem trocar o nome, o tipo do historico nao muda, mesmo que a regra tenha mudado.
+  const kept = Boolean(expense) && plain(name) === plain(expense.description);
+  const ruled = !kept && rule.status === "found";
   // Compra parcelada: so descricao e tipo podem mudar.
   const locked = expense?.installment_count > 1;
   const cards = expense?.card && !activeCards.some((c) => c.id === expense.card.id)
@@ -57,14 +61,14 @@ export default function ExpenseForm({ expense, onDone }) {
     const found = {
       description: name ? null : "Diga onde ou com o que você gastou.",
       amount: cents ? null : INVALID_AMOUNT,
-      category: rule.status === "none" && !form.category ? "Escolha o tipo de gasto." : null,
+      category: !kept && rule.status === "none" && !form.category ? "Escolha o tipo de gasto." : null,
     };
     setErrors(found);
     if (Object.values(found).some(Boolean)) return;
     const category = (ruled ? rule.category : form.category) || null;
     const card_id = form.card ? Number(form.card) : null;
     if (expense) {
-      const body = { description: name, ...(category && { category }) };
+      const body = { description: name, ...(!kept && category && { category }) };
       if (!locked) Object.assign(body, { amount_cents: cents, date: form.date, card_id });
       await api.patch(`/expenses/${expense.id}`, body);
     } else {
@@ -77,7 +81,8 @@ export default function ExpenseForm({ expense, onDone }) {
   });
 
   let hint;
-  if (ruled) hint = `Definido pela regra de ${name.toLowerCase()}`;
+  if (kept) hint = "Tipo mantido como foi registrado";
+  else if (ruled) hint = `Definido pela regra de ${name.toLowerCase()}`;
   else if (rule.status === "none") hint = `O tipo de ${name} será lembrado nas próximas vezes.`;
 
   return (
@@ -86,7 +91,7 @@ export default function ExpenseForm({ expense, onDone }) {
         <input value={form.description} onChange={set("description")} maxLength={120} autoComplete="off" />
       </Field>
       <Field label="Tipo de gasto" hint={hint} error={ruled ? null : errors.category}>
-        <select value={ruled ? rule.category : form.category} onChange={set("category")} disabled={ruled}>
+        <select value={kept ? expense.category : ruled ? rule.category : form.category} onChange={set("category")} disabled={kept || ruled}>
           <option value="">Escolha</option>
           {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>

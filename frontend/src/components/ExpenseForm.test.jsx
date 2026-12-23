@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import { CARD, CATEGORIES } from "../test/data.js";
+import { CARD, CATEGORIES, EXPENSE } from "../test/data.js";
 import { renderApp, stubApi, USER } from "../test/helpers.jsx";
 import ExpenseForm from "./ExpenseForm.jsx";
 
@@ -71,4 +71,16 @@ test("resposta atrasada de um nome anterior e ignorada", async () => {
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(screen.getByLabelText("Tipo de gasto")).toBeEnabled();
   expect(screen.getByLabelText("Tipo de gasto")).toHaveValue("");
+});
+
+test("editar so o valor mantem o tipo original", async () => {
+  const calls = stubApi({ ...base, "GET /api/category-rules/match": { category: "transporte" }, "PATCH /api/expenses/3": {} });
+  const onDone = vi.fn();
+  renderApp(<ExpenseForm expense={{ ...EXPENSE, category: "lazer" }} onDone={onDone} />);
+  expect(await screen.findByText("Tipo mantido como foi registrado")).toBeInTheDocument();
+  await screen.findByRole("option", { name: "Lazer" });
+  expect(screen.getByLabelText("Tipo de gasto")).toHaveValue("lazer");
+  await userEvent.click(screen.getByRole("button", { name: "Salvar gasto" }));
+  await waitFor(() => expect(onDone).toHaveBeenCalled());
+  expect(calls.find((c) => c.method === "PATCH").body).not.toHaveProperty("category");
 });

@@ -122,3 +122,34 @@ def test_end_of_month_installments_never_share_an_invoice(auth_client, db, card)
     db.commit()
     invoices = open_invoices(db, db.get(Card, card["id"]))
     assert [i.closing_date for i in invoices] == [date(2026, 2, 28), date(2026, 3, 30), date(2026, 4, 30)]
+
+
+def test_paid_invoice_protected_even_with_newer_debt(auth_client, db, card):
+    from app.domain import add_months
+
+    old = spend(auth_client, amount_cents=20000, card_id=card["id"], date=add_months(TODAY, -3).isoformat())[0]
+    pay(auth_client, card, 20000)
+    new = spend(auth_client, amount_cents=30000, card_id=card["id"])[0]
+    url = f"/api/expenses/{old['id']}"
+    assert auth_client.patch(url, json={"amount_cents": 19999}).status_code == 409
+    assert auth_client.patch(url, json={"date": TODAY.isoformat()}).status_code == 409
+    assert auth_client.delete(url).status_code == 409
+    assert debt(db, card) == 30000
+    # A fatura nova, sem pagamento, continua livre.
+    assert auth_client.patch(f"/api/expenses/{new['id']}", json={"amount_cents": 10}).status_code == 200
+    assert auth_client.delete(f"/api/expenses/{new['id']}").status_code == 204
+
+
+def test_unpaid_part_of_invoice_can_shrink(auth_client, db, card):
+    expense = spend(auth_client, amount_cents=50000, card_id=card["id"])[0]
+    pay(auth_client, card, 20000)
+    url = f"/api/expenses/{expense['id']}"
+    assert auth_client.patch(url, json={"amount_cents": 20000}).status_code == 200
+    assert auth_client.patch(url, json={"amount_cents": 19999}).status_code == 409
+
+
+def test_blocked_edit_explains_partner_payment(auth_client, card):
+    expense = spend(auth_client, amount_cents=500, card_id=card["id"])[0]
+    pay(auth_client, card, 500)
+    detail = auth_client.delete(f"/api/expenses/{expense['id']}").json()["detail"]
+    assert "só o parceiro pode remover" in detail

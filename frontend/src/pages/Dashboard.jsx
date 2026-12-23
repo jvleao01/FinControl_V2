@@ -44,7 +44,7 @@ export default function Dashboard() {
         )}
       </LoadState>
       {spending && <Modal title="Registrar gasto" onClose={() => setSpending(false)}><ExpenseForm onDone={done("Gasto registrado")} /></Modal>}
-      {paying && <Modal title="Pagar fatura" onClose={() => setPaying(null)}><PaymentForm card={paying.card} debtCents={paying.debt_cents} onDone={done("Pagamento registrado")} /></Modal>}
+      {paying && <Modal title="Pagar fatura" onClose={() => setPaying(null)}><PaymentForm card={paying.card} debtCents={paying.debt_cents} nextInvoice={paying.next_invoice} onDone={done("Pagamento registrado")} /></Modal>}
     </>
   );
 }

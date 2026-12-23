@@ -45,26 +45,34 @@ def _invoice_closing(purchase: date, installment: int, closing_day: int) -> date
     return day_in_month(month.year, month.month, closing_day)
 
 
-def invoices_by_card(db: Session, cards: Sequence[Card]) -> dict[int, list[Invoice]]:
-    """Faturas ainda nao quitadas de cada cartao, da mais antiga para a mais nova."""
-    ids = [card.id for card in cards]
+def invoice_totals(db: Session, cards: Sequence[Card]) -> dict[int, dict[date, int]]:
+    """Total de cada fatura por data de fechamento, sem descontar pagamentos."""
     first = aliased(Expense)
     spent = db.execute(
         select(Expense.card_id, first.date, Expense.installment_number, func.sum(Expense.amount_cents))
         .join(first, and_(first.group_id == Expense.group_id, first.installment_number == 1))
-        .where(Expense.card_id.in_(ids))
+        .where(Expense.card_id.in_([card.id for card in cards]))
         .group_by(Expense.card_id, first.date, Expense.installment_number)
     ).all()
-    payments = db.execute(
-        select(InvoicePayment.card_id, func.sum(InvoicePayment.amount_cents))
-        .where(InvoicePayment.card_id.in_(ids))
-        .group_by(InvoicePayment.card_id)
-    ).all()
-    paid = {card_id: int(cents) for card_id, cents in payments}
     closing_days = {card.id: card.closing_day for card in cards}
-    totals: dict[int, dict[date, int]] = {card_id: defaultdict(int) for card_id in ids}
+    totals: dict[int, dict[date, int]] = {card.id: defaultdict(int) for card in cards}
     for card_id, purchase, installment, cents in spent:
         totals[card_id][_invoice_closing(purchase, installment, closing_days[card_id])] += int(cents)
+    return totals
+
+
+def paid_by_card(db: Session, cards: Sequence[Card]) -> dict[int, int]:
+    rows = db.execute(
+        select(InvoicePayment.card_id, func.sum(InvoicePayment.amount_cents))
+        .where(InvoicePayment.card_id.in_([card.id for card in cards]))
+        .group_by(InvoicePayment.card_id)
+    ).all()
+    return {card_id: int(cents) for card_id, cents in rows}
+
+
+def invoices_by_card(db: Session, cards: Sequence[Card]) -> dict[int, list[Invoice]]:
+    """Faturas ainda nao quitadas de cada cartao, da mais antiga para a mais nova."""
+    totals, paid = invoice_totals(db, cards), paid_by_card(db, cards)
     return {
         card.id: [
             Invoice(closing, due_date_for(closing, card.due_day), remaining)
@@ -88,17 +96,35 @@ def lock_cards(db: Session, card_ids: Iterable[int | None]) -> list[Card]:
     return list(db.scalars(query.execution_options(populate_existing=True)))
 
 
-def check_cards(db: Session, cards: Iterable[Card]) -> None:
-    """Chamar apos alterar gastos ou pagamentos, antes do commit."""
+def _total_until(invoices: dict[date, int], closing: date) -> int:
+    return sum(cents for day, cents in invoices.items() if day <= closing)
+
+
+def check_archived(db: Session, cards: Iterable[Card]) -> None:
+    """Cartao excluido some das telas, entao nao pode voltar a ter divida."""
     db.flush()
+    if any(card.archived and card_debt(db, card.id) != 0 for card in cards):
+        db.rollback()
+        raise HTTPException(409, "Este cartão foi excluído e seus valores não podem mais mudar.")
+
+
+def check_paid_invoices(db: Session, cards: Sequence[Card], before: dict[int, dict[date, int]]) -> None:
+    """Impede que a mudanca de um gasto jogue dinheiro ja pago para outra fatura.
+
+    `before` e o resultado de invoice_totals antes da mudanca.
+    """
+    check_archived(db, cards)
+    after, paid = invoice_totals(db, cards), paid_by_card(db, cards)
     for card in cards:
-        debt = card_debt(db, card.id)
-        if card.archived and debt != 0:
-            db.rollback()
-            raise HTTPException(409, "Este cartão foi excluído e seus valores não podem mais mudar.")
-        if debt < 0:
-            db.rollback()
-            raise HTTPException(409, "Esta fatura já foi paga. Remova o pagamento antes de alterar o gasto.")
+        for closing in before[card.id]:
+            covered = min(paid.get(card.id, 0), _total_until(before[card.id], closing))
+            if _total_until(after[card.id], closing) < covered:
+                db.rollback()
+                raise HTTPException(
+                    409,
+                    "Esta fatura já foi paga. Remova o pagamento antes de alterar o gasto. "
+                    "Se foi o parceiro que pagou, só o parceiro pode remover.",
+                )
 
 
 FLOW_MONTHS = 6

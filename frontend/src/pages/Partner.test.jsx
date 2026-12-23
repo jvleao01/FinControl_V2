@@ -42,3 +42,13 @@ test("desfazer o vinculo pede confirmacao", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Desfazer agora" }));
   expect(calls.some((c) => c.method === "DELETE")).toBe(true);
 });
+
+test("pagamento feito para o parceiro pode ser removido", async () => {
+  const payment = { id: 9, card_id: 7, amount_cents: 100, date: "2026-12-20", payer_name: "Ana", mine: true };
+  const calls = stubApi({ ...linked, "GET /api/cards/7/payments": [payment], "DELETE /api/payments/9": { status: 204 } });
+  renderApp(<Partner />);
+  await userEvent.click(await screen.findByRole("button", { name: "Pagamentos" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Remover" }));
+  await userEvent.click(screen.getByRole("button", { name: "Confirmar remoção" }));
+  expect(calls.some((c) => c.method === "DELETE" && c.path === "/api/payments/9")).toBe(true);
+});

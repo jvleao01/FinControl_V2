@@ -7,7 +7,7 @@ from sqlalchemy.orm import joinedload
 
 from app.deps import CurrentUser, Db, can_view
 from app.fields import PastDate
-from app.ledger import card_debt, check_cards, lock_cards
+from app.ledger import card_debt, check_archived, lock_cards
 from app.models import InvoicePayment, User
 from app.money import PositiveCents
 from app.routers.cards import payable_card
@@ -74,5 +74,5 @@ def delete_payment(payment_id: int, user: CurrentUser, db: Db) -> None:
     if not can_view(db, user, cards[0].user_id):
         raise HTTPException(409, "O vínculo com este parceiro foi desfeito. O pagamento não pode mais mudar.")
     db.delete(payment)
-    check_cards(db, cards)
+    check_archived(db, cards)
     db.commit()

@@ -6,13 +6,15 @@ import { useSubmit } from "../lib/useSubmit.js";
 import { Button, Field } from "./ui/index.js";
 import { INVALID_AMOUNT } from "./messages.js";
 
-export default function PaymentForm({ card, debtCents, onDone }) {
-  const [full, setFull] = useState(true);
+export default function PaymentForm({ card, debtCents, nextInvoice, onDone }) {
+  const nextCents = nextInvoice?.remaining_cents ?? debtCents;
+  const options = { next: nextCents, all: debtCents };
+  const [choice, setChoice] = useState("next");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(todayISO());
   const [amountError, setAmountError] = useState(null);
   const { submit, error, busy } = useSubmit(async () => {
-    const cents = full ? debtCents : parseBRL(amount);
+    const cents = choice === "other" ? parseBRL(amount) : options[choice];
     if (!cents) {
       setAmountError(INVALID_AMOUNT);
       return;
@@ -26,12 +28,17 @@ export default function PaymentForm({ card, debtCents, onDone }) {
       <fieldset>
         <legend>Quanto você pagou no cartão {card.nickname}?</legend>
         <div className="segmented">
-          <label><input type="radio" name="full" checked={full} onChange={() => setFull(true)} />Tudo: {formatBRL(debtCents)}</label>
-          <label><input type="radio" name="full" checked={!full} onChange={() => setFull(false)} />Outro valor</label>
+          {[
+            ["next", `Próxima fatura: ${formatBRL(nextCents)}`],
+            ...(debtCents > nextCents ? [["all", `Tudo, com as próximas: ${formatBRL(debtCents)}`]] : []),
+            ["other", "Outro valor"],
+          ].map(([value, label]) => (
+            <label key={value}><input type="radio" name="choice" checked={choice === value} onChange={() => setChoice(value)} />{label}</label>
+          ))}
         </div>
       </fieldset>
       <div className="form-row">
-        {!full && (
+        {choice === "other" && (
           <Field label="Valor" error={amountError}>
             <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" />
           </Field>

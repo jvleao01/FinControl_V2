@@ -26,7 +26,7 @@ function PayCard({ onDone }) {
                 {owed.map((c) => <option key={c.card.id} value={c.card.id}>{c.card.nickname}, {formatBRL(c.debt_cents)} em aberto</option>)}
               </select>
             </Field>
-            <PaymentForm key={row.card.id} card={row.card} debtCents={row.debt_cents} onDone={() => onDone("Pagamento registrado")} />
+            <PaymentForm key={row.card.id} card={row.card} debtCents={row.debt_cents} nextInvoice={row.next_invoice} onDone={() => onDone("Pagamento registrado")} />
           </div>
         );
       }}

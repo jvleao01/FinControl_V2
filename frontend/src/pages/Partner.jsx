@@ -4,6 +4,7 @@ import DashboardView from "../components/DashboardView.jsx";
 import ExpenseTable from "../components/ExpenseTable.jsx";
 import Pager from "../components/Pager.jsx";
 import PaymentForm from "../components/PaymentForm.jsx";
+import PaymentHistory from "../components/PaymentHistory.jsx";
 import { Button, Confirm, Field, LoadState, Modal, Panel, useToast } from "../components/ui/index.js";
 import { api } from "../lib/api.js";
 import { useLoad } from "../lib/useLoad.js";
@@ -59,6 +60,7 @@ function Linked({ partner, onUnlinked }) {
   const load = useLoad("/dashboard?view=partner");
   const toast = useToast();
   const [paying, setPaying] = useState(null);
+  const [history, setHistory] = useState(null);
   const [leaving, setLeaving] = useState(false);
   return (
     <div className="stack">
@@ -68,17 +70,22 @@ function Linked({ partner, onUnlinked }) {
         <Button variant="quiet" onClick={() => setLeaving(true)}>Desfazer vínculo</Button>
       </div>
       <LoadState load={load}>
-        {(data) => <DashboardView data={data} payLabel="Registrar que paguei" onPay={setPaying} />}
+        {(data) => <DashboardView data={data} payLabel="Registrar que paguei" onPay={setPaying} onHistory={setHistory} />}
       </LoadState>
       <PartnerExpenses />
       {paying && (
         <Modal title={`Pagar fatura de ${partner.display_name}`} onClose={() => setPaying(null)}>
           <p className="muted">O valor sai do seu Disponível e reduz a dívida do cartão.</p>
-          <PaymentForm card={paying.card} debtCents={paying.debt_cents} onDone={() => {
+          <PaymentForm card={paying.card} debtCents={paying.debt_cents} nextInvoice={paying.next_invoice} onDone={() => {
             setPaying(null);
             load.reload();
             toast("Pagamento registrado");
           }} />
+        </Modal>
+      )}
+      {history && (
+        <Modal title={`Pagamentos de ${history.card.nickname}`} onClose={() => setHistory(null)}>
+          <PaymentHistory card={history.card} onChange={load.reload} />
         </Modal>
       )}
       {leaving && (

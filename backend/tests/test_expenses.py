@@ -150,3 +150,12 @@ def test_pagination_newest_first(auth_client):
     second = auth_client.get("/api/expenses", params={"page": 2}).json()
     assert (len(first["items"]), len(second["items"]), first["total_count"]) == (50, 2, 52)
     assert first["items"][0]["amount_cents"] == 52
+
+
+def test_editing_old_expense_keeps_its_category(auth_client):
+    old = spend(auth_client)[0]
+    rule = auth_client.get("/api/category-rules").json()[0]
+    auth_client.patch(f"/api/category-rules/{rule['id']}", json={"category": "lazer"})
+    body = {"description": "UBER", "category": "lazer", "amount_cents": 1}
+    edited = auth_client.patch(f"/api/expenses/{old['id']}", json=body).json()
+    assert (edited["category"], edited["description"], edited["amount_cents"]) == ("transporte", "UBER", 1)

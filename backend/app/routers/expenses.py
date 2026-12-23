@@ -11,7 +11,7 @@ from sqlalchemy.orm import joinedload
 from app.deps import CurrentUser, Db, ViewOwner
 from app.domain import add_months, normalize_name, split_installments
 from app.fields import Category, Description, MonthRange, PastDate
-from app.ledger import check_cards, lock_cards
+from app.ledger import check_paid_invoices, invoice_totals, lock_cards
 from app.models import CategoryRule, Expense, User
 from app.money import PositiveCents
 from app.routers.cards import BankOut, own_card
@@ -197,16 +197,17 @@ def update_expense(expense_id: int, data: ExpensePatch, user: CurrentUser, db: D
         )
     if changes.get("card_id") is not None and changes["card_id"] != expense.card_id:
         own_card(db, user, changes["card_id"])
-    if changes.keys() & {"description", "category"}:
-        description = changes.get("description", expense.description)
-        changes["category"] = resolve_category(
-            db, user, description, changes.get("category", expense.category)
-        )
+    # O tipo so e reavaliado quando o nome muda; regra editada nao altera o historico.
+    chosen = changes.pop("category", expense.category)
+    description = changes.get("description", expense.description)
+    if normalize_name(description) != normalize_name(expense.description):
+        changes["category"] = resolve_category(db, user, description, chosen)
     cards = lock_cards(db, [expense.card_id, changes.get("card_id")])
+    before = invoice_totals(db, cards)
     for item in group:
         for field, value in changes.items():
             setattr(item, field, value)
-    check_cards(db, cards)
+    check_paid_invoices(db, cards, before)
     db.commit()
     db.refresh(expense)
     return ExpenseOut.of(expense)
@@ -216,9 +217,10 @@ def update_expense(expense_id: int, data: ExpensePatch, user: CurrentUser, db: D
 def delete_expense(expense_id: int, user: CurrentUser, db: Db) -> None:
     _, group = own_group(db, user, expense_id)
     cards = lock_cards(db, [group[0].card_id])
+    before = invoice_totals(db, cards)
     for item in group:
         db.delete(item)
-    check_cards(db, cards)
+    check_paid_invoices(db, cards, before)
     db.commit()
 
 

@@ -68,3 +68,13 @@ def make_user(make_client):
 @pytest.fixture
 def auth_client(make_user):
     return make_user()
+
+
+CARD = {"bank_slug": "inter", "nickname": "Inter do dia a dia", "tier": "standard", "closing_day": 10, "due_day": 17}
+
+
+@pytest.fixture
+def card(auth_client):
+    response = auth_client.post("/api/cards", json=CARD)
+    assert response.status_code == 201, response.text
+    return response.json()

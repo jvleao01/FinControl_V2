@@ -497,19 +497,28 @@
     --pn-pad: 5px;
     --pn-inner: 46px;
     --pn-icon: 22px;
-    /* Reparte a largura entre os seis icones, com no minimo 44px de toque. */
-    --pn-x: clamp(11px, calc((100vw - 44px) / 12 - 11.1px), 18px);
+    /* Reparte a largura entre os seis icones, com 8px de folga: sem ela a barra
+       passa do espaco e se recolhe. 184 = 6 icones de 22 + vaos e bordas + folga. */
+    --pn-x: clamp(10px, calc((100vw - 184px) / 12), 18px);
     --pn-shadow: 0 6px 20px rgb(0 0 0 / 0.6);
   }
 
-  .pill-nav__track .pill-nav__label,
-  .pill-nav__measure .pill-nav__label {
+  .pill-nav__label {
     display: none;
   }
 
   .pill-nav .pill-nav__panel {
     top: auto;
     bottom: 0;
-    padding: 6px 6px calc(var(--pn-h) + 10px);
+    left: auto;
+    width: var(--pn-h);
+    padding: 5px 5px calc(var(--pn-h) + 6px);
+  }
+
+  /* Recolhido: coluna so de icones acima do botao. */
+  .pill-nav .pill-nav__row {
+    justify-content: center;
+    height: 46px;
+    padding: 0;
   }
 }

@@ -20,7 +20,6 @@ main:focus { outline: none; }
 .skip-link { position: absolute; left: -999px; }
 .skip-link:focus { left: 1rem; top: 1rem; z-index: 5; background: var(--surface); padding: 0.75rem; }
 
-.page-fade { animation: page-fade 200ms ease-out; }
 @keyframes page-fade { from { opacity: 0; } }
 
 .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
@@ -80,7 +79,6 @@ input[type="file"] { max-width: 100%; font: inherit; color: var(--muted); }
   .topbar { position: fixed; inset: auto 0 0; padding: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom)); background: none; border: 0; pointer-events: none; }
   .topbar .brand { display: none; }
   .topbar-nav { justify-content: center; }
-  .pill-nav { --pn-avatar: 24px; }
   .pill-nav :is(.pill-nav__bar, .pill-nav__toggle, .pill-nav__panel) { pointer-events: auto; }
   .toast-area { left: 1rem; bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 }

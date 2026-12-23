@@ -703,6 +703,7 @@ const PillNav = ({
                   item,
                   {
                     className: ROW,
+                    'aria-label': item.ariaLabel,
                     'aria-current': index === activeIndex ? 'page' : undefined,
                     tabIndex: open ? undefined : -1,
                     onClick: event => {

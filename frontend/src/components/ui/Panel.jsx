@@ -1,6 +1,8 @@
+import AnimatedContent from "./AnimatedContent.jsx";
+
 export default function Panel({ title, action, className = "", children }) {
   return (
-    <section className={`panel ${className}`}>
+    <AnimatedContent as="section" className={`panel ${className}`}>
       {(title || action) && (
         <header className="panel-header">
           {title && <h2>{title}</h2>}
@@ -8,6 +10,6 @@ export default function Panel({ title, action, className = "", children }) {
         </header>
       )}
       {children}
-    </section>
+    </AnimatedContent>
   );
 }

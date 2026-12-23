@@ -3,7 +3,7 @@ import { formatBRL } from "../lib/money.js";
 import BankCard from "./BankCard.jsx";
 import CategoryBreakdown from "./CategoryBreakdown.jsx";
 import FlowChart from "./FlowChart.jsx";
-import { Button, Panel, StatCard } from "./ui/index.js";
+import { AnimatedContent, Button, Panel, StatCard } from "./ui/index.js";
 import UpcomingInvoices from "./UpcomingInvoices.jsx";
 
 function comparison({ spent_cents: now, previous_spent_cents: before, flow }) {
@@ -18,17 +18,17 @@ export default function DashboardView({ data, payLabel, onPay, onHistory }) {
   const { total_cents: total, saved_cents: saved } = data;
   return (
     <div className="stack">
-      <div className="stats">
+      <AnimatedContent className="stats" stagger={0.08}>
         <StatCard label="Gasto no mês" tone="expense" value={formatBRL(data.spent_cents)} note={comparison(data)} />
         <StatCard label="Disponível" value={formatBRL(data.available_cents)} note="Na conta e guardado" />
         <StatCard label="Total" tone={total < 0 ? "expense" : "accent"} value={formatBRL(total)} note="Disponível menos faturas em aberto">
           {total < 0 && <p className="stat-warning">Você deve mais do que tem disponível</p>}
         </StatCard>
-      </div>
+      </AnimatedContent>
       {data.cards.length > 0 && (
         <section aria-labelledby="cartoes-titulo">
           <h2 id="cartoes-titulo" className="section-title">Cartões</h2>
-          <div className="wallet">
+          <AnimatedContent className="wallet" stagger={0.08}>
             {data.cards.map((row) => (
               <BankCard key={row.card.id} card={row.card} debtCents={row.debt_cents} nextInvoice={row.next_invoice}>
                 <div className="card-actions">
@@ -37,7 +37,7 @@ export default function DashboardView({ data, payLabel, onPay, onHistory }) {
                 </div>
               </BankCard>
             ))}
-          </div>
+          </AnimatedContent>
         </section>
       )}
       <Panel title="Dinheiro que entrou e saiu da conta">

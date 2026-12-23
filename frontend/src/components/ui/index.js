@@ -1,3 +1,4 @@
+export { default as AnimatedContent } from "./AnimatedContent.jsx";
 export { default as Button } from "./Button.jsx";
 export { default as Confirm } from "./Confirm.jsx";
 export { default as Field } from "./Field.jsx";

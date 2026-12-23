@@ -5,7 +5,7 @@ import ExpenseTable from "../components/ExpenseTable.jsx";
 import Pager from "../components/Pager.jsx";
 import PaymentForm from "../components/PaymentForm.jsx";
 import PaymentHistory from "../components/PaymentHistory.jsx";
-import { Button, Confirm, Field, LoadState, Modal, Panel, useToast } from "../components/ui/index.js";
+import { AnimatedContent, Button, Confirm, Field, LoadState, Modal, Panel, useToast } from "../components/ui/index.js";
 import { api } from "../lib/api.js";
 import { useLoad } from "../lib/useLoad.js";
 import { useSubmit } from "../lib/useSubmit.js";
@@ -20,7 +20,7 @@ function Link({ onLinked }) {
   });
   return (
     <>
-      <p className="lead">O vínculo é opcional. Cada um vê os dados do outro, sem editar, e pode registrar que pagou uma fatura do outro.</p>
+      <AnimatedContent as="p" className="lead">O vínculo é opcional. Cada um vê os dados do outro, sem editar, e pode registrar que pagou uma fatura do outro.</AnimatedContent>
       <div className="columns">
         <Panel title="Convidar">
           {invite ? (
@@ -64,11 +64,11 @@ function Linked({ partner, onUnlinked }) {
   const [leaving, setLeaving] = useState(false);
   return (
     <div className="stack">
-      <div className="partner-bar">
+      <AnimatedContent className="partner-bar">
         <Avatar person={partner} src="/api/partner/avatar" size={44} />
         <p>Você está vendo os dados de <strong>{partner.display_name}</strong></p>
         <Button variant="quiet" onClick={() => setLeaving(true)}>Desfazer vínculo</Button>
-      </div>
+      </AnimatedContent>
       <LoadState load={load}>
         {(data) => <DashboardView data={data} payLabel="Registrar que paguei" onPay={setPaying} onHistory={setHistory} />}
       </LoadState>
@@ -104,7 +104,7 @@ export default function Partner() {
   const load = useLoad("/partner");
   return (
     <>
-      <header className="page-header"><h1>Parceiro</h1></header>
+      <AnimatedContent as="header" className="page-header"><h1>Parceiro</h1></AnimatedContent>
       <LoadState load={load}>
         {({ partner }) => partner ? <Linked partner={partner} onUnlinked={load.reload} /> : <Link onLinked={load.reload} />}
       </LoadState>

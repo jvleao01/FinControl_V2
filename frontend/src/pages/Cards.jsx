@@ -3,7 +3,7 @@ import BankCard from "../components/BankCard.jsx";
 import CardForm from "../components/CardForm.jsx";
 import PaymentForm from "../components/PaymentForm.jsx";
 import PaymentHistory from "../components/PaymentHistory.jsx";
-import { Button, Confirm, LoadState, Modal, useToast } from "../components/ui/index.js";
+import { AnimatedContent, Button, Confirm, LoadState, Modal, useToast } from "../components/ui/index.js";
 import { api } from "../lib/api.js";
 import { useLoad } from "../lib/useLoad.js";
 
@@ -20,15 +20,15 @@ export default function Cards() {
   const { kind, row } = dialog ?? {};
   return (
     <>
-      <header className="page-header">
+      <AnimatedContent as="header" className="page-header">
         <h1>Cartões</h1>
         <Button onClick={() => setDialog({ kind: "new" })}>Adicionar cartão</Button>
-      </header>
+      </AnimatedContent>
       <LoadState load={load}>
         {({ cards }) => cards.length === 0 ? (
           <p className="empty">Adicione um cartão para acompanhar a fatura e registrar compras parceladas.</p>
         ) : (
-          <div className="wallet">
+          <AnimatedContent className="wallet" stagger={0.08}>
             {cards.map((item) => (
               <BankCard key={item.card.id} card={item.card} debtCents={item.debt_cents} nextInvoice={item.next_invoice}>
                 <div className="card-actions">
@@ -39,7 +39,7 @@ export default function Cards() {
                 </div>
               </BankCard>
             ))}
-          </div>
+          </AnimatedContent>
         )}
       </LoadState>
       {kind === "new" && <Modal title="Adicionar cartão" onClose={close}><CardForm onDone={done("Cartão adicionado")} /></Modal>}

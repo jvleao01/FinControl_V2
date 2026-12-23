@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import DashboardView from "../components/DashboardView.jsx";
 import ExpenseForm from "../components/ExpenseForm.jsx";
 import PaymentForm from "../components/PaymentForm.jsx";
-import { Button, LoadState, Modal, Panel, useToast } from "../components/ui/index.js";
+import { AnimatedContent, Button, LoadState, Modal, Panel, useToast } from "../components/ui/index.js";
 import { monthName } from "../lib/dates.js";
 import { useLoad } from "../lib/useLoad.js";
 
@@ -22,10 +22,10 @@ export default function Dashboard() {
   };
   return (
     <>
-      <header className="page-header">
+      <AnimatedContent as="header" className="page-header">
         <div><h1>Resumo</h1>{load.data && <p>{monthName(load.data.month)}</p>}</div>
         <Button onClick={() => setSpending(true)}>Registrar gasto</Button>
-      </header>
+      </AnimatedContent>
       <LoadState load={load}>
         {(data) => (
           <div className="stack">

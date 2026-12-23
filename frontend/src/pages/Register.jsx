@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Button, Field } from "../components/ui/index.js";
+import { AnimatedContent, Button, Field } from "../components/ui/index.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useSubmit } from "../lib/useSubmit.js";
 
@@ -10,7 +10,7 @@ export default function Register() {
   const set = (name) => ({ value: form[name], onChange: (e) => setForm({ ...form, [name]: e.target.value }) });
   const { submit, error, busy } = useSubmit(() => register(form));
   return (
-    <main className="auth page-fade">
+    <AnimatedContent as="main" className="auth" stagger={0.1}>
       <p className="brand">FinControl</p>
       <form onSubmit={submit}>
         <h1>Crie sua conta</h1>
@@ -25,6 +25,6 @@ export default function Register() {
         <Button type="submit" busy={busy}>Criar conta</Button>
         <p>Já tem conta? <Link to="/entrar">Entrar</Link></p>
       </form>
-    </main>
+    </AnimatedContent>
   );
 }

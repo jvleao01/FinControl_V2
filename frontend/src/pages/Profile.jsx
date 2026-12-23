@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Avatar from "../components/Avatar.jsx";
 import CategoryRules from "../components/CategoryRules.jsx";
-import { Button, Field, Panel, useToast } from "../components/ui/index.js";
+import { AnimatedContent, Button, Field, Panel, useToast } from "../components/ui/index.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { api } from "../lib/api.js";
 import { parseBRL, toInput } from "../lib/money.js";
@@ -57,7 +57,7 @@ export default function Profile() {
 
   return (
     <>
-      <header className="page-header"><h1>Perfil</h1><Button variant="secondary" onClick={leave}>Sair</Button></header>
+      <AnimatedContent as="header" className="page-header"><h1>Perfil</h1><Button variant="secondary" onClick={leave}>Sair</Button></AnimatedContent>
       <div className="columns">
         <div className="stack">
           <Panel title="Seus dados">

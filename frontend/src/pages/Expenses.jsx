@@ -3,7 +3,7 @@ import ExpenseForm from "../components/ExpenseForm.jsx";
 import ExpenseTable from "../components/ExpenseTable.jsx";
 import MonthPicker from "../components/MonthPicker.jsx";
 import Pager from "../components/Pager.jsx";
-import { Button, Confirm, Field, LoadState, Modal, Panel, useToast } from "../components/ui/index.js";
+import { AnimatedContent, Button, Confirm, Field, LoadState, Modal, Panel, useToast } from "../components/ui/index.js";
 import { api, withQuery } from "../lib/api.js";
 import { todayISO } from "../lib/dates.js";
 import { formatBRL } from "../lib/money.js";
@@ -39,10 +39,10 @@ export default function Expenses() {
   const { kind, expense } = dialog ?? {};
   return (
     <>
-      <header className="page-header">
+      <AnimatedContent as="header" className="page-header">
         <h1>Gastos</h1>
         <Button onClick={() => setDialog({ kind: "new" })}>Registrar gasto</Button>
-      </header>
+      </AnimatedContent>
       <Panel>
         <div className="filters">
           <MonthPicker month={month} onChange={(value) => set({ month: value })} />

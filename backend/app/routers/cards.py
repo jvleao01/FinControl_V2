@@ -23,6 +23,7 @@ class BankOut(BaseModel):
     name: str
     color: str
     logo_url: str
+    logo_on_color: bool = False
 
     @classmethod
     def custom(cls, bank: CustomBank) -> "BankOut":

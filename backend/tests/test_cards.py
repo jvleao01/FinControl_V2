@@ -69,3 +69,17 @@ def test_categories(auth_client):
     categories = auth_client.get("/api/categories").json()
     assert {"slug": "transporte", "name": "Transporte"} in categories
     assert len(categories) == 10
+
+
+def test_every_builtin_bank_ships_its_logo():
+    from pathlib import Path
+
+    from app.catalog import BANKS
+
+    public = Path(__file__).resolve().parents[2] / "frontend" / "public"
+    assert [b.slug for b in BANKS.values() if not (public / b.logo_url.lstrip("/")).is_file()] == []
+
+
+def test_white_logo_is_marked(auth_client):
+    banks = {b["slug"]: b["logo_on_color"] for b in auth_client.get("/api/banks").json()}
+    assert banks["neon"] is True and banks["inter"] is False

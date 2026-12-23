@@ -36,12 +36,7 @@
 .panel .card-actions { margin-top: 1rem; }
 .card-preview { width: min(100%, 18rem); margin-inline: auto; }
 
-.chart { height: 16rem; margin-top: 0.75rem; }
-.legend { display: flex; gap: 1.25rem; margin-top: 1rem; font-size: 0.875rem; color: var(--muted); }
-.key { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.4375rem; border-radius: 0.1875rem; }
-.key-income { background: var(--income-mark); }
-.key-expense { background: var(--expense-mark); }
-.chart-tooltip { padding: 0.625rem 0.75rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--surface); font-size: 0.875rem; }
+.flow { margin-top: 1.25rem; gap: 1.5rem 2.5rem; }
 .chart-table { margin-top: 0.75rem; }
 .chart-table summary { cursor: pointer; color: var(--accent); min-height: 2rem; }
 .chart-table table { width: 100%; border-collapse: collapse; }

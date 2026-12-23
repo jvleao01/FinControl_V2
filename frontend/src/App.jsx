@@ -10,7 +10,7 @@ import Login from "./pages/Login.jsx";
 import Profile from "./pages/Profile.jsx";
 import Register from "./pages/Register.jsx";
 
-// Separadas porque carregam a biblioteca de graficos.
+// Separadas para a tela de entrada carregar menos codigo.
 const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
 const Partner = lazy(() => import("./pages/Partner.jsx"));
 

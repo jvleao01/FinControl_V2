@@ -10,6 +10,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-// O jsdom nao tem estas duas APIs, usadas pelo menu.
+// O jsdom nao tem estas APIs, usadas pelo menu e pelo grafico.
+globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 Element.prototype.animate ??= () => ({ cancel() {} });

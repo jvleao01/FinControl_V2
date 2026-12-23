@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app import errors
 from app.config import get_settings
-from app.routers import auth, cards, expenses, incomes, payments, profile
+from app.routers import auth, cards, dashboard, expenses, incomes, partner, payments, profile
 from app.security import LoginLimiter
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -29,7 +29,7 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    for module in (auth, profile, cards, expenses, incomes, payments):
+    for module in (auth, profile, cards, expenses, incomes, payments, partner, dashboard):
         app.include_router(module.router)
     return app
 

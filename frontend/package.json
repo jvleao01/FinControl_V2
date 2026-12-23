@@ -1,0 +1,6 @@
+{
+  "name": "fincontrol",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "test": "vitest run" }
+}

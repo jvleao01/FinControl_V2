@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator
 from sqlalchemy import select
 
 from app.catalog import BANKS, CATEGORIES
-from app.deps import CurrentUser, Db
+from app.deps import CurrentUser, Db, ViewOwner, can_view
 from app.images import read_image
 from app.ledger import card_debt
 from app.models import Card, CustomBank, User
@@ -88,6 +88,14 @@ def own_card(db: Db, user: User, card_id: int, lock: bool = False) -> Card:
     return card
 
 
+def payable_card(db: Db, user: User, card_id: int, lock: bool = False) -> Card:
+    """Cartao proprio ou do parceiro ativo: pode ver e registrar pagamentos."""
+    card = db.get(Card, card_id)
+    if card is None or not can_view(db, user, card.user_id):
+        raise HTTPException(404, "Cartão não encontrado.")
+    return own_card(db, db.get(User, card.user_id), card_id, lock)
+
+
 @router.get("/categories")
 def categories(_user: CurrentUser) -> list[dict[str, str]]:
     return [{"slug": slug, "name": name} for slug, name in CATEGORIES.items()]
@@ -117,14 +125,14 @@ def create_bank(
 @router.get("/banks/{bank_id}/logo")
 def bank_logo(bank_id: int, user: CurrentUser, db: Db) -> Response:
     bank = db.get(CustomBank, bank_id)
-    if bank is None or bank.user_id != user.id:
+    if bank is None or not can_view(db, user, bank.user_id):
         raise HTTPException(404, "Banco não encontrado.")
     return Response(bank.logo, media_type=bank.logo_mime, headers={"Cache-Control": "private, max-age=86400"})
 
 
 @router.get("/cards")
-def list_cards(user: CurrentUser, db: Db) -> list[CardOut]:
-    cards = db.scalars(select(Card).where(Card.user_id == user.id, Card.archived.is_(False)).order_by(Card.id))
+def list_cards(owner: ViewOwner, db: Db) -> list[CardOut]:
+    cards = db.scalars(select(Card).where(Card.user_id == owner.id, Card.archived.is_(False)).order_by(Card.id))
     return [CardOut.of(card) for card in cards]
 
 

@@ -5,12 +5,12 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 
-from app.deps import CurrentUser, Db
+from app.deps import CurrentUser, Db, can_view
 from app.fields import PastDate
 from app.ledger import card_debt, check_cards, lock_cards
 from app.models import InvoicePayment, User
 from app.money import PositiveCents
-from app.routers.cards import own_card
+from app.routers.cards import payable_card
 
 router = APIRouter(prefix="/api", tags=["payments"])
 
@@ -42,7 +42,7 @@ class PaymentOut(BaseModel):
 
 @router.get("/cards/{card_id}/payments")
 def list_payments(card_id: int, user: CurrentUser, db: Db) -> list[PaymentOut]:
-    card = own_card(db, user, card_id)
+    card = payable_card(db, user, card_id)
     payments = db.scalars(
         select(InvoicePayment)
         .options(joinedload(InvoicePayment.payer))
@@ -54,7 +54,7 @@ def list_payments(card_id: int, user: CurrentUser, db: Db) -> list[PaymentOut]:
 
 @router.post("/cards/{card_id}/payments", status_code=201)
 def pay_invoice(card_id: int, data: PaymentIn, user: CurrentUser, db: Db) -> PaymentOut:
-    card = own_card(db, user, card_id, lock=True)
+    card = payable_card(db, user, card_id, lock=True)
     if data.amount_cents > card_debt(db, card.id):
         raise HTTPException(409, "O pagamento é maior que a dívida deste cartão.")
     payment = InvoicePayment(card_id=card.id, payer_id=user.id, **data.model_dump())
@@ -71,6 +71,8 @@ def delete_payment(payment_id: int, user: CurrentUser, db: Db) -> None:
     if payment is None:
         raise HTTPException(404, "Pagamento não encontrado.")
     cards = lock_cards(db, [payment.card_id])
+    if not can_view(db, user, cards[0].user_id):
+        raise HTTPException(409, "O vínculo com este parceiro foi desfeito. O pagamento não pode mais mudar.")
     db.delete(payment)
     check_cards(db, cards)
     db.commit()

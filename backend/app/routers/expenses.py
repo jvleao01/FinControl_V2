@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import joinedload
 
-from app.deps import CurrentUser, Db
+from app.deps import CurrentUser, Db, ViewOwner
 from app.domain import add_months, normalize_name, split_installments
 from app.fields import Category, Description, MonthRange, PastDate
 from app.ledger import check_cards, lock_cards
@@ -153,7 +153,7 @@ def create_expense(data: ExpenseIn, user: CurrentUser, db: Db) -> list[ExpenseOu
 
 @router.get("/expenses")
 def list_expenses(
-    user: CurrentUser,
+    owner: ViewOwner,
     db: Db,
     month: MonthRange,
     category: str | None = None,
@@ -162,7 +162,7 @@ def list_expenses(
     search: Annotated[str | None, Query(max_length=120)] = None,
     page: Annotated[int, Query(ge=1, le=100_000)] = 1,
 ) -> ExpensePage:
-    filters = [Expense.user_id == user.id]
+    filters = [Expense.user_id == owner.id]
     if month:
         filters += [Expense.date >= month[0], Expense.date < month[1]]
     if category:

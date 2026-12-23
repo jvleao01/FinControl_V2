@@ -99,3 +99,77 @@ def check_cards(db: Session, cards: Iterable[Card]) -> None:
         if debt < 0:
             db.rollback()
             raise HTTPException(409, "Esta fatura já foi paga. Remova o pagamento antes de alterar o gasto.")
+
+
+FLOW_MONTHS = 6
+
+
+def _by_month(db: Session, model, since: date, *filters) -> dict[str, int]:
+    """Soma por mes em Python sobre totais diarios, para servir a qualquer banco SQL."""
+    rows = db.execute(
+        select(model.date, func.sum(model.amount_cents)).where(model.date >= since, *filters).group_by(model.date)
+    )
+    totals: dict[str, int] = defaultdict(int)
+    for day, cents in rows:
+        totals[f"{day:%Y-%m}"] += int(cents)
+    return totals
+
+
+def dashboard(db: Session, user: User, today: date) -> dict:
+    month = today.replace(day=1)
+    next_month, previous = add_months(month, 1), add_months(month, -1)
+    since = add_months(month, 1 - FLOW_MONTHS)
+
+    mine = Expense.user_id == user.id
+    spent = _by_month(db, Expense, previous, mine, Expense.date < next_month)
+    incomes = _by_month(db, Income, since, Income.user_id == user.id)
+    pix = _by_month(db, Expense, since, mine, Expense.card_id.is_(None))
+    paid = _by_month(db, InvoicePayment, since, InvoicePayment.payer_id == user.id)
+    keys = [f"{add_months(since, n):%Y-%m}" for n in range(FLOW_MONTHS)]
+    flow = [
+        {"month": k, "in_cents": incomes.get(k, 0), "out_cents": pix.get(k, 0) + paid.get(k, 0)} for k in keys
+    ]
+
+    amount = func.sum(Expense.amount_cents)
+    categories = db.execute(
+        select(Expense.category, amount)
+        .where(mine, Expense.date >= month, Expense.date < next_month)
+        .group_by(Expense.category)
+        .order_by(amount.desc(), Expense.category)
+    )
+    by_category = [{"category": category, "amount_cents": int(cents)} for category, cents in categories]
+
+    cards = db.scalars(
+        select(Card).where(Card.user_id == user.id, Card.archived.is_(False)).order_by(Card.id)
+    ).all()
+    invoices = invoices_by_card(db, cards)
+    card_rows = [
+        {
+            "card": card,
+            "debt_cents": sum(i.remaining_cents for i in invoices[card.id]),
+            "next_invoice": invoices[card.id][0] if invoices[card.id] else None,
+        }
+        for card in cards
+    ]
+    upcoming = [
+        {"card_id": card_id, "due_date": i.due_date, "remaining_cents": i.remaining_cents}
+        for card_id, items in invoices.items()
+        for i in items
+    ]
+    upcoming.sort(key=lambda row: (row["due_date"], row["card_id"]))
+
+    open_cents = sum(row["debt_cents"] for row in card_rows)
+    available_cents = available(db, user)
+    return {
+        "month": f"{month:%Y-%m}",
+        "spent_cents": spent.get(f"{month:%Y-%m}", 0),
+        "previous_spent_cents": spent.get(f"{previous:%Y-%m}", 0),
+        "available_cents": available_cents,
+        "open_invoices_cents": open_cents,
+        "total_cents": available_cents - open_cents,
+        "saved_cents": flow[-1]["in_cents"] - flow[-1]["out_cents"],
+        "cards": card_rows,
+        "flow": flow,
+        "by_category": by_category,
+        "upcoming": upcoming,
+    }

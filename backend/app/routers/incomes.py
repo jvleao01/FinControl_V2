@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
-from app.deps import CurrentUser, Db
+from app.deps import CurrentUser, Db, ViewOwner
 from app.fields import Description, MonthRange, PastDate
 from app.models import Income, User
 from app.money import PositiveCents
@@ -55,9 +55,9 @@ def own_income(db: Db, user: User, income_id: int) -> Income:
 
 @router.get("")
 def list_incomes(
-    user: CurrentUser, db: Db, month: MonthRange, page: Annotated[int, Query(ge=1, le=100_000)] = 1
+    owner: ViewOwner, db: Db, month: MonthRange, page: Annotated[int, Query(ge=1, le=100_000)] = 1
 ) -> IncomePage:
-    filters = [Income.user_id == user.id]
+    filters = [Income.user_id == owner.id]
     if month:
         filters += [Income.date >= month[0], Income.date < month[1]]
     count, total = db.execute(

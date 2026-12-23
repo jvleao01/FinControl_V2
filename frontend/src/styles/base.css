@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-body, h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
+body, h1, h2, h3, p, ul, dl, dd, fieldset, legend { margin: 0; padding: 0; }
 ul { list-style: none; }
 fieldset { border: 0; min-width: 0; }
 body { background: var(--bg); color: var(--text); font: 400 1rem/1.5 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }

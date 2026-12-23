@@ -79,6 +79,9 @@
 .invite-code { font-size: 1.75rem; font-weight: 600; letter-spacing: 0.08em; overflow-wrap: anywhere; user-select: all; }
 
 @media (max-width: 760px) {
+  .month-picker { display: grid; grid-template-columns: auto 1fr auto; }
+  .month-picker strong { min-width: 0; }
+  .month-picker button:nth-of-type(3) { grid-column: 1 / -1; justify-self: center; }
   .stats { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
   .stat { padding: 1rem; }
   .records thead { display: none; }

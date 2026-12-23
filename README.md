@@ -41,7 +41,7 @@ cd frontend; npm test
 ## Publicar
 
 1. **GitHub:** envie este projeto para um repositório.
-2. **Neon:** crie um projeto em https://neon.tech e copie a connection string.
+2. **Neon:** crie um projeto em https://neon.tech, na região AWS US East 1 (N. Virginia), a mesma do `render.yaml`, e copie a connection string.
 3. **Render:** em https://render.com, escolha New, Blueprint, e selecione o repositório. O `render.yaml` configura o serviço.
 4. Quando o Render pedir `DATABASE_URL`, cole a connection string do Neon.
 

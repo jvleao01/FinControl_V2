@@ -3,6 +3,8 @@ services:
     name: fincontrol
     runtime: python
     plan: free
+    # A mesma regiao do banco no Neon (AWS US East 1).
+    region: virginia
     buildCommand: bash build.sh
     startCommand: bash start.sh
     healthCheckPath: /api/health

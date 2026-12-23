@@ -40,3 +40,31 @@ def make_client(app):
 @pytest.fixture
 def client(make_client):
     return make_client()
+
+
+@pytest.fixture(autouse=True)
+def fast_password_hash(monkeypatch):
+    from argon2 import PasswordHasher
+
+    from app import security
+
+    monkeypatch.setattr(security, "hasher", PasswordHasher(time_cost=1, memory_cost=8, parallelism=1))
+
+
+@pytest.fixture
+def make_user(make_client):
+    def create(username="joao"):
+        new_client = make_client()
+        response = new_client.post(
+            "/api/auth/register",
+            json={"username": username, "display_name": username.title(), "password": "senha-forte"},
+        )
+        assert response.status_code == 201, response.text
+        return new_client
+
+    return create
+
+
+@pytest.fixture
+def auth_client(make_user):
+    return make_user()

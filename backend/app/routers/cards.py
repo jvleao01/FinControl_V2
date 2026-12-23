@@ -7,6 +7,7 @@ from sqlalchemy import select
 from app.catalog import BANKS, CATEGORIES
 from app.deps import CurrentUser, Db
 from app.images import read_image
+from app.ledger import card_debt
 from app.models import Card, CustomBank, User
 
 router = APIRouter(prefix="/api", tags=["cards"])
@@ -152,5 +153,8 @@ def update_card(card_id: int, data: CardPatch, user: CurrentUser, db: Db) -> Car
 
 @router.delete("/cards/{card_id}", status_code=204)
 def archive_card(card_id: int, user: CurrentUser, db: Db) -> None:
-    own_card(db, user, card_id).archived = True
+    card = own_card(db, user, card_id, lock=True)
+    if card_debt(db, card.id) > 0:
+        raise HTTPException(409, "Quite a fatura deste cartão antes de excluir.")
+    card.archived = True
     db.commit()

@@ -11,6 +11,7 @@ from sqlalchemy.orm import joinedload
 from app.deps import CurrentUser, Db
 from app.domain import add_months, normalize_name, split_installments
 from app.fields import Category, Description, MonthRange, PastDate
+from app.ledger import check_cards, lock_cards
 from app.models import CategoryRule, Expense, User
 from app.money import PositiveCents
 from app.routers.cards import BankOut, own_card
@@ -201,9 +202,11 @@ def update_expense(expense_id: int, data: ExpensePatch, user: CurrentUser, db: D
         changes["category"] = resolve_category(
             db, user, description, changes.get("category", expense.category)
         )
+    cards = lock_cards(db, [expense.card_id, changes.get("card_id")])
     for item in group:
         for field, value in changes.items():
             setattr(item, field, value)
+    check_cards(db, cards)
     db.commit()
     db.refresh(expense)
     return ExpenseOut.of(expense)
@@ -212,8 +215,10 @@ def update_expense(expense_id: int, data: ExpensePatch, user: CurrentUser, db: D
 @router.delete("/expenses/{expense_id}", status_code=204)
 def delete_expense(expense_id: int, user: CurrentUser, db: Db) -> None:
     _, group = own_group(db, user, expense_id)
+    cards = lock_cards(db, [group[0].card_id])
     for item in group:
         db.delete(item)
+    check_cards(db, cards)
     db.commit()
 
 
